@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prompt Builder</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #0f1620;
+      --muted: #9aa3b2;
+      --text: #e7ebf0;
+      --border: #202734;
+      --accent: #7c3aed;
+      --accent-2: #9f67ff;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Helvetica Neue",Arial,"Noto Sans","Apple Color Emoji","Segoe UI Emoji";
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .wrap { max-width: 1100px; margin: 24px auto; padding: 0 16px 64px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    form { display: grid; gap: 14px; }
+    .grid { display: grid; gap: 12px; }
+    @media (min-width: 860px) { .grid-2 { grid-template-columns: 1fr 1fr; gap: 12px; } }
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .hint { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+    textarea, input[type="text"] {
+      width: 100%; background: #0b121b; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      resize: vertical; min-height: 44px; outline: none;
+    }
+    textarea:focus, input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #7c3aed22; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    button { appearance: none; border: 0; cursor: pointer; padding: 10px 14px; border-radius: 10px; font-weight: 600; }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: var(--accent-2); }
+    .btn-secondary { background: #121a25; color: var(--text); border: 1px solid var(--border); }
+    .row { display: grid; gap: 8px; }
+    .out { position: relative; display: grid; gap: 10px; margin-top: 16px; }
+    .out textarea {
+      min-height: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      line-height: 1.4;
+    }
+    .status { font-size: 12px; color: var(--muted); min-height: 16px; }
+    .error { color: var(--danger); }
+    .sr-only {
+      position: absolute !important; height: 1px; width: 1px; overflow: hidden;
+      clip: rect(1px, 1px, 1px, 1px); white-space: nowrap; border: 0; padding: 0; margin: -1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Prompt Builder</h1>
+      <small class="hint">Dark • Lightweight • No dependencies</small>
+    </header>
+
+    <div class="card">
+      <form id="builder-form" novalidate>
+        <!-- Required -->
+        <div class="row">
+          <label for="taskContext">Task Context <span class="hint">(required)</span></label>
+          <textarea id="taskContext" name="taskContext" placeholder="Describe the overall context for the task..."
+            required minlength="3" spellcheck="true" pattern=".*\\S.*" title="Please provide a short task context."></textarea>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="row">
+            <label for="toneContext">Tone Context <span class="hint">optional</span></label>
+            <input id="toneContext" name="toneContext" type="text" placeholder="e.g., Clean, sharp, curious" />
+          </div>
+          <div class="row">
+            <label for="outputFormatting">Output Formatting <span class="hint">optional</span></label>
+            <input id="outputFormatting" name="outputFormatting" type="text" placeholder='e.g., Reply in &lt;response&gt;&lt;/response&gt; tags' />
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="row">
+            <label for="backgroundData">Background Data <span class="hint">optional</span></label>
+            <textarea id="backgroundData" name="backgroundData" placeholder="Background data, documents, constraints…"></textarea>
+          </div>
+          <div class="row">
+            <label for="detailedTaskInstructions">Detailed Task Instructions &amp; Rules <span class="hint">optional</span></label>
+            <textarea id="detailedTaskInstructions" name="detailedTaskInstructions" placeholder="Step-by-step instructions, rules, do/don'ts…"></textarea>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="row">
+            <label for="examples">Examples <span class="hint">optional</span></label>
+            <textarea id="examples" name="examples" placeholder="Good/bad exemplars for the LLM…"></textarea>
+          </div>
+          <div class="row">
+            <label for="conversationHistory">Conversation History <span class="hint">optional</span></label>
+            <textarea id="conversationHistory" name="conversationHistory" placeholder="Relevant user↔assistant messages…"></textarea>
+          </div>
+        </div>
+
+        <!-- Required -->
+        <div class="row">
+          <label for="finalRequest">Final Request <span class="hint">(required)</span></label>
+          <textarea id="finalRequest" name="finalRequest" placeholder='The actual ask for the LLM, e.g., "Create an annotated version of the transcript…"'
+            required minlength="3" spellcheck="true" pattern=".*\\S.*" title="Please provide the final request."></textarea>
+        </div>
+
+        <div class="row">
+          <label for="chainOfThought">Chain of Thought <span class="hint">optional</span></label>
+          <textarea id="chainOfThought" name="chainOfThought" placeholder='If needed, e.g., "Think step-by-step before answering."'></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Generate</button>
+          <button type="reset" class="btn-secondary" id="resetBtn">Clear</button>
+          <span id="formError" class="status error" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div class="out">
+          <label for="output">Output</label>
+          <textarea id="output" readonly placeholder="Your composed prompt will appear here…"></textarea>
+          <div class="actions">
+            <button type="button" class="btn-secondary" id="copyBtn" disabled aria-live="polite">Copy</button>
+            <span id="copyStatus" class="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Compose
+    function createPrompt(opts) {
+      return [
+        opts.taskContext,
+        opts.toneContext,
+        opts.backgroundData,
+        opts.detailedTaskInstructions,
+        opts.examples,
+        opts.conversationHistory,
+        opts.finalRequest,
+        opts.chainOfThought,
+        opts.outputFormatting,
+      ].filter(Boolean).join("\n\n");
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const form = $("builder-form");
+    const output = $("output");
+    const copyBtn = $("copyBtn");
+    const copyStatus = $("copyStatus");
+    const formError = $("formError");
+
+    // ---- ROBUST COPY (excellent UX) ----
+    async function robustCopy(text) {
+      // 1) Try modern async clipboard (best UX)
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) { /* fall through */ }
+
+      // 2) Fallback: hidden textarea + execCommand('copy') (works over http, iOS/Safari)
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      // Prevent scroll jump & make it invisible but selectable
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+
+      // iOS/Safari selection quirks
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (_) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function setCopyEnabled(enabled) { copyBtn.disabled = !enabled; }
+
+    function v(id) {
+      const val = $(id).value.trim();
+      return val.length ? val : undefined;
+    }
+
+    function validateForm() {
+      formError.textContent = "";
+      const requiredIds = ["taskContext", "finalRequest"];
+      for (const id of requiredIds) {
+        const el = $(id);
+        const ok = el.value && /\S/.test(el.value) && el.value.trim().length >= 3;
+        el.setAttribute("aria-invalid", ok ? "false" : "true");
+        if (!ok) {
+          formError.textContent = id === "taskContext"
+            ? "Task Context is required (min 3 non‑space chars)."
+            : "Final Request is required (min 3 non‑space chars).";
+          el.focus();
+          el.reportValidity?.();
+          return false;
+        }
+      }
+      return true;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validateForm()) return;
+
+      const prompt = createPrompt({
+        taskContext: v("taskContext"),
+        toneContext: v("toneContext"),
+        backgroundData: v("backgroundData"),
+        detailedTaskInstructions: v("detailedTaskInstructions"),
+        examples: v("examples"),
+        conversationHistory: v("conversationHistory"),
+        finalRequest: v("finalRequest"),
+        chainOfThought: v("chainOfThought"),
+        outputFormatting: v("outputFormatting"),
+      });
+
+      output.value = prompt;
+      setCopyEnabled(!!prompt);
+      copyStatus.textContent = prompt ? "Generated." : "";
+      if (prompt) {
+        output.focus();
+        output.select();
+      }
+    });
+
+    form.addEventListener("reset", () => {
+      setTimeout(() => {
+        output.value = "";
+        formError.textContent = "";
+        copyStatus.textContent = "";
+        setCopyEnabled(false);
+        copyBtn.textContent = "Copy";
+      }, 0);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      // Always copy exactly what's visible in the output box
+      const text = output.value ?? "";
+      const ok = await robustCopy(text);
+      if (ok) {
+        copyBtn.textContent = "Copied";
+        copyStatus.textContent = "Copied to clipboard.";
+        setTimeout(() => { copyBtn.textContent = "Copy"; copyStatus.textContent = ""; }, 1200);
+      } else {
+        // Last-resort UX: highlight for manual ⌘/Ctrl+C
+        output.focus();
+        output.select();
+        copyStatus.textContent = "Press ⌘/Ctrl+C to copy.";
+      }
+    });
+
+    // Enable copy when output has content (and keep it enabled if user edits)
+    output.addEventListener("input", () => setCopyEnabled(!!output.value.trim()));
+  </script>
+</body>
+</html>
